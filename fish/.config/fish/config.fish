@@ -69,6 +69,10 @@ abbr -a -g dc docker compose
 
 abbr -a -g tm 'tmuxp load'
 
+function lwhich
+    ls -lha (which $argv)
+end
+
 # mkdir then cd into it
 function mkcd
     mkdir -pv $argv
