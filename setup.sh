@@ -12,6 +12,7 @@ targets=(
     fish
     mpv
     yay
+    racket
 )
 for target in "${targets[@]}"; do
     stow "$target"
