@@ -183,3 +183,31 @@ vim.api.nvim_create_autocmd({ "BufWritePost" }, {
         require("lint").try_lint()
     end,
 })
+
+-- autoformat racket files with `raco fmt`
+vim.api.nvim_create_autocmd("BufWritePre", {
+    group = vim.api.nvim_create_augroup("RacoFmt", { clear = true }),
+    pattern = "*.rkt",
+    callback = function(args)
+        local lines = vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
+        local res = vim.system({ "raco", "fmt" }, {
+            stdin = table.concat(lines, "\n") .. "\n",
+            text = true,
+        }):wait()
+
+        -- leave the buffer untouched if formatting fails (e.g. unbalanced parens)
+        if res.code ~= 0 then
+            vim.notify("raco fmt: " .. res.stderr, vim.log.levels.ERROR)
+            return
+        end
+
+        local new = vim.split(res.stdout, "\n")
+        if new[#new] == "" then table.remove(new) end
+
+        if not vim.deep_equal(lines, new) then
+            local view = vim.fn.winsaveview()
+            vim.api.nvim_buf_set_lines(args.buf, 0, -1, false, new)
+            vim.fn.winrestview(view)
+        end
+    end,
+})

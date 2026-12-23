@@ -18,6 +18,7 @@
                     (send defs begin-edit-sequence)
                     (send defs erase)
                     (send defs insert new-txt)
+                    (send defs insert "\n") ; ensure newline at end of file
                     (send defs end-edit-sequence)
                     #f]
                    [else (program-format selection)])))
